@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "Contact": {
+      "title": "Contact",
+      "description": "A business-card contact details with flexible classification attributes.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the contact"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the contact"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number or mobile number"
+        },
+        "company": {
+          "type": "string",
+          "description": "Company or business name"
+        },
+        "jobTitle": {
+          "type": "string",
+          "description": "Job title or position"
+        },
+        "address": {
+          "type": "string",
+          "description": "Physical address"
+        },
+        "website": {
+          "type": "string",
+          "description": "Website URL"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes about the contact"
+        },
+        "cardPhoto": {
+          "type": "string",
+          "description": "Base64 string or image reference of the uploaded/scanned card"
+        },
+        "industry": {
+          "type": "string",
+          "description": "Industry classification"
+        },
+        "location": {
+          "type": "string",
+          "description": "Location classification"
+        },
+        "projectPriority": {
+          "type": "string",
+          "description": "Project priority classification"
+        },
+        "userId": {
+          "type": "string",
+          "description": "The dynamic ID of the user owning this contact"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Document creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Document update timestamp"
+        }
+      },
+      "required": ["name", "userId", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User custom classification lists of locations, industries, and project priorities.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The dynamic ID of the user"
+        },
+        "industries": {
+          "type": "array",
+          "description": "List of user-defined industries"
+        },
+        "locations": {
+          "type": "array",
+          "description": "List of user-defined locations"
+        },
+        "projectPriorities": {
+          "type": "array",
+          "description": "List of user-defined project priorities"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Settings update timestamp"
+        }
+      },
+      "required": ["userId", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/contacts/{contactId}": {
+      "schema": "Contact",
+      "description": "Contacts collection containing business card scans and details."
+    },
+    "/userSettings/{settingsId}": {
+      "schema": "UserSettings",
+      "description": "Custom classification lists of locations, industries, priorities per user."
+    }
+  }
+}

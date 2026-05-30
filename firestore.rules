@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidContact(data) {
+      return data.keys().hasAll(['name', 'userId', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 200
+        && data.userId is string && data.userId == request.auth.uid
+        && (!('email' in data) || (data.email is string && data.email.size() <= 200))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 100))
+        && (!('company' in data) || (data.company is string && data.company.size() <= 200))
+        && (!('jobTitle' in data) || (data.jobTitle is string && data.jobTitle.size() <= 200))
+        && (!('address' in data) || (data.address is string && data.address.size() <= 1000))
+        && (!('website' in data) || (data.website is string && data.website.size() <= 500))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 5000))
+        && (!('cardPhoto' in data) || (data.cardPhoto is string && data.cardPhoto.size() <= 5000000))
+        && (!('industry' in data) || (data.industry is string && data.industry.size() <= 100))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 100))
+        && (!('projectPriority' in data) || (data.projectPriority is string && data.projectPriority.size() <= 100));
+    }
+
+    function isValidUserSettings(data) {
+      return data.keys().hasAll(['userId', 'updatedAt'])
+        && data.userId is string && data.userId == request.auth.uid
+        && (!('industries' in data) || data.industries is list)
+        && (!('locations' in data) || data.locations is list)
+        && (!('projectPriorities' in data) || data.projectPriorities is list);
+    }
+
+    // Contacts Rules
+    match /contacts/{contactId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() 
+        && isValidId(contactId) 
+        && isValidContact(incoming()) 
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+        
+      allow update: if isSignedIn() 
+        && isValidId(contactId)
+        && existing().userId == request.auth.uid
+        && isValidContact(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+        
+      allow delete: if isSignedIn() 
+        && existing().userId == request.auth.uid;
+    }
+
+    // UserSettings Rules
+    match /userSettings/{settingsId} {
+      allow get: if isSignedIn() && settingsId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() 
+        && settingsId == request.auth.uid
+        && isValidUserSettings(incoming())
+        && incoming().updatedAt == request.time;
+        
+      allow update: if isSignedIn() 
+        && settingsId == request.auth.uid
+        && existing().userId == request.auth.uid
+        && isValidUserSettings(incoming())
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time;
+        
+      allow delete: if isSignedIn() 
+        && settingsId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Database Kontak & Kartu Nama",
+  "description": "Aplikasi database kontak modern dengan input manual, pemindai AI kartu nama otomatis, dan sinkronisasi cloud waktu-nyata.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
